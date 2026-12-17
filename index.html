@@ -7,22 +7,13 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icono.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <style>
     body { margin: 0; font-family: -apple-system, sans-serif; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
     #menu { width: 85%; max-width: 380px; text-align: center; }
     img.logo { width: 180px; margin-bottom: 40px; }
     button { width: 100%; height: 65px; background: #1E88E5; color: #fff; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; margin-bottom: 20px; cursor: pointer; }
     button:active { background: #1565C0; }
-    #visor { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; flex-direction: column; }
-    #barra { background: #111; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; padding-top: max(12px, env(safe-area-inset-top)); }
-    #btnVolver { width: auto; height: 38px; padding: 0 18px; margin: 0; font-size: 15px; border-radius: 8px; }
-    #contenido { flex: 1; width: 100%; border: none; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; height: 100%; gap: 2px; }
-    .cam { position: relative; width: 100%; height: 100%; }
-    .cam iframe { width: 100%; height: 100%; border: none; pointer-events: none; }
-    .cam a { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
-    @media (orientation: portrait) { .grid { grid-template-columns: 1fr; } }
+    #estado { color: #666; font-size: 15px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -31,12 +22,14 @@
     <img src="icono.png" alt="Logo" class="logo">
     <button onclick="abrir('aradas')">ARADAS</button>
     <button onclick="abrir('poligono')">POLÍGONO</button>
-    <div id="estado" style="color:#666; margin-top:15px;"></div>
+    <div id="estado"></div>
   </div>
 
   <script>
-    const URL_ARADAS = "https://gist.githubusercontent.com/tiduss87/3e5bf317ffcaa33e99c59d3e0de5ebad/raw/aradas.txt";
-    const URL_POLIGONO = "https://gist.githubusercontent.com/tiduss87/3e5bf317ffcaa33e99c59d3e0de5ebad/raw/poligono.txt";
+    const GIST_HOST = "https://gist.githubusercontent.com";
+    const GIST_PATH = "/tiduss87/3e5bf317ffcaa33e99c59d3e0de5ebad/raw/";
+    const URL_ARADAS = GIST_HOST + GIST_PATH + "aradas.txt";
+    const URL_POLIGONO = GIST_HOST + GIST_PATH + "poligono.txt";
 
     async function abrir(tipo) {
       const estado = document.getElementById('estado');
@@ -44,7 +37,10 @@
       try {
         const url = (tipo === 'aradas' ? URL_ARADAS : URL_POLIGONO) + '?t=' + Date.now();
         const res = await fetch(url);
-        const enlace = (await res.text()).trim();
+        let enlace = (await res.text()).trim();
+        if (tipo === 'poligono') {
+          enlace = enlace + "/stream.html?src=poli1&src=poli2&src=poli3&src=poli4&mode=mse";
+        }
         window.location.href = enlace;
       } catch (e) {
         estado.textContent = "Error al conectar con el servidor";
@@ -54,5 +50,3 @@
 </body>
 </html>
 
-
- 
