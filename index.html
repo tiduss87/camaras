@@ -29,72 +29,30 @@
 
   <div id="menu">
     <img src="icono.png" alt="Logo" class="logo">
-    <button onclick="cargar('aradas')">ARADAS</button>
-    <button onclick="cargar('poligono')">POLÍGONO</button>
-  </div>
-
-  <div id="visor">
-    <div id="barra">
-      <button id="btnVolver" onclick="volver()">← Volver</button>
-    </div>
-    <div id="contenido"></div>
+    <button onclick="abrir('aradas')">ARADAS</button>
+    <button onclick="abrir('poligono')">POLÍGONO</button>
+    <div id="estado" style="color:#666; margin-top:15px;"></div>
   </div>
 
   <script>
-    const URL_ARADAS = "https://gist.githubusercontent.com/tiduss87/3e5bf317ffcaa33e99c59d3e0de5ebad/raw/aradas.txt";
-    const URL_POLIGONO = "https://gist.githubusercontent.com/tiduss87/3e5bf317ffcaa33e99c59d3e0de5ebad/raw/poligono.txt";
-    let enSubcamara = false;
-    let basePoligono = "";
+    const URL_ARADAS = "https://githubusercontent.com";
+    const URL_POLIGONO = "https://githubusercontent.com";
 
-    async function cargar(tipo) {
-      document.getElementById('menu').style.display = 'none';
-      document.getElementById('visor').style.display = 'flex';
-      const cont = document.getElementById('contenido');
-      cont.innerHTML = '<p style="color:white;text-align:center;margin-top:40px;">Conectando...</p>';
-
+    async function abrir(tipo) {
+      const estado = document.getElementById('estado');
+      estado.textContent = "Conectando...";
       try {
-        const gistUrl = (tipo === 'aradas' ? URL_ARADAS : URL_POLIGONO) + '?t=' + Date.now();
-        const res = await fetch(gistUrl);
+        const url = (tipo === 'aradas' ? URL_ARADAS : URL_POLIGONO) + '?t=' + Date.now();
+        const res = await fetch(url);
         const enlace = (await res.text()).trim();
-
-        if (tipo === 'aradas') {
-          enSubcamara = false;
-          cont.innerHTML = `<iframe src="${enlace}" style="width:100%;height:100%;border:none;"></iframe>`;
-        } else {
-          basePoligono = enlace;
-          mostrarCuadricula();
-        }
+        window.location.href = enlace;
       } catch (e) {
-        cont.innerHTML = '<p style="color:red;text-align:center;margin-top:40px;">Error al conectar</p>';
-      }
-    }
-
-    function mostrarCuadricula() {
-      enSubcamara = false;
-      const cont = document.getElementById('contenido');
-      cont.innerHTML = `
-        <div class="grid">
-          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli1&mode=mse"></iframe><a href="#" onclick="ampliar('poli1');return false;"></a></div>
-          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli2&mode=mse"></iframe><a href="#" onclick="ampliar('poli2');return false;"></a></div>
-          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli3&mode=mse"></iframe><a href="#" onclick="ampliar('poli3');return false;"></a></div>
-          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli4&mode=mse"></iframe><a href="#" onclick="ampliar('poli4');return false;"></a></div>
-        </div>`;
-    }
-
-    function ampliar(cam) {
-      enSubcamara = true;
-      document.getElementById('contenido').innerHTML = `<iframe src="${basePoligono}/stream.html?src=${cam}&mode=mse" style="width:100%;height:100%;border:none;"></iframe>`;
-    }
-
-    function volver() {
-      if (enSubcamara) {
-        mostrarCuadricula();
-      } else {
-        document.getElementById('contenido').innerHTML = '';
-        document.getElementById('visor').style.display = 'none';
-        document.getElementById('menu').style.display = 'block';
+        estado.textContent = "Error al conectar con el servidor";
       }
     }
   </script>
 </body>
 </html>
+
+
+ 
