@@ -39,7 +39,9 @@
         const res = await fetch(url);
         let enlace = (await res.text()).trim();
         if (tipo === 'poligono') {
-          enlace = enlace + "/stream.html?src=poli1&src=poli2&src=poli3&src=poli4&mode=mse";
+          enlace = enlace + "/stream.html?src=poli1&src=poli2&src=poli3&src=poli4&mode=hls";
+        } else {
+          enlace = enlace.replace("mode=mse", "mode=hls");
         }
         window.location.href = enlace;
       } catch (e) {
