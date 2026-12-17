@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cámaras ERRECE</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icono.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+    body { margin: 0; font-family: -apple-system, sans-serif; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; }
+    #menu { width: 85%; max-width: 380px; text-align: center; }
+    img.logo { width: 180px; margin-bottom: 40px; }
+    button { width: 100%; height: 65px; background: #1E88E5; color: #fff; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; margin-bottom: 20px; cursor: pointer; }
+    button:active { background: #1565C0; }
+    #visor { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; flex-direction: column; }
+    #barra { background: #111; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; padding-top: max(12px, env(safe-area-inset-top)); }
+    #btnVolver { width: auto; height: 38px; padding: 0 18px; margin: 0; font-size: 15px; border-radius: 8px; }
+    #contenido { flex: 1; width: 100%; border: none; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; height: 100%; gap: 2px; }
+    .cam { position: relative; width: 100%; height: 100%; }
+    .cam iframe { width: 100%; height: 100%; border: none; pointer-events: none; }
+    .cam a { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
+    @media (orientation: portrait) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div id="menu">
+    <img src="icono.png" alt="Logo" class="logo">
+    <button onclick="cargar('aradas')">ARADAS</button>
+    <button onclick="cargar('poligono')">POLÍGONO</button>
+  </div>
+
+  <div id="visor">
+    <div id="barra">
+      <button id="btnVolver" onclick="volver()">← Volver</button>
+    </div>
+    <div id="contenido"></div>
+  </div>
+
+  <script>
+    const URL_ARADAS = "https://githubusercontent.com";
+    const URL_POLIGONO = "https://githubusercontent.com";
+    let enSubcamara = false;
+    let basePoligono = "";
+
+    async function cargar(tipo) {
+      document.getElementById('menu').style.display = 'none';
+      document.getElementById('visor').style.display = 'flex';
+      const cont = document.getElementById('contenido');
+      cont.innerHTML = '<p style="color:white;text-align:center;margin-top:40px;">Conectando...</p>';
+
+      try {
+        const gistUrl = (tipo === 'aradas' ? URL_ARADAS : URL_POLIGONO) + '?t=' + Date.now();
+        const res = await fetch(gistUrl);
+        const enlace = (await res.text()).trim();
+
+        if (tipo === 'aradas') {
+          enSubcamara = false;
+          cont.innerHTML = `<iframe src="${enlace}" style="width:100%;height:100%;border:none;"></iframe>`;
+        } else {
+          basePoligono = enlace;
+          mostrarCuadricula();
+        }
+      } catch (e) {
+        cont.innerHTML = '<p style="color:red;text-align:center;margin-top:40px;">Error al conectar</p>';
+      }
+    }
+
+    function mostrarCuadricula() {
+      enSubcamara = false;
+      const cont = document.getElementById('contenido');
+      cont.innerHTML = `
+        <div class="grid">
+          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli1&mode=mse"></iframe><a href="#" onclick="ampliar('poli1');return false;"></a></div>
+          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli2&mode=mse"></iframe><a href="#" onclick="ampliar('poli2');return false;"></a></div>
+          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli3&mode=mse"></iframe><a href="#" onclick="ampliar('poli3');return false;"></a></div>
+          <div class="cam"><iframe src="${basePoligono}/stream.html?src=poli4&mode=mse"></iframe><a href="#" onclick="ampliar('poli4');return false;"></a></div>
+        </div>`;
+    }
+
+    function ampliar(cam) {
+      enSubcamara = true;
+      document.getElementById('contenido').innerHTML = `<iframe src="${basePoligono}/stream.html?src=${cam}&mode=mse" style="width:100%;height:100%;border:none;"></iframe>`;
+    }
+
+    function volver() {
+      if (enSubcamara) {
+        mostrarCuadricula();
+      } else {
+        document.getElementById('contenido').innerHTML = '';
+        document.getElementById('visor').style.display = 'none';
+        document.getElementById('menu').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
