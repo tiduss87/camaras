@@ -25,8 +25,8 @@
     <div id="estado"></div>
   </div>
 
-  <script>
-    const GIST_HOST = "https://gist.githubusercontent.com";
+    <script>
+    const GIST_HOST = "https://" + "gist." + "githubusercontent.com";
     const GIST_PATH = "/tiduss87/3e5bf317ffcaa33e99c59d3e0de5ebad/raw/";
     const URL_ARADAS = GIST_HOST + GIST_PATH + "aradas.txt";
     const URL_POLIGONO = GIST_HOST + GIST_PATH + "poligono.txt";
@@ -39,9 +39,9 @@
         const res = await fetch(url);
         let enlace = (await res.text()).trim();
         if (tipo === 'poligono') {
-          enlace = enlace + "/stream.html?src=poli1&src=poli2&src=poli3&src=poli4&mode=hls";
+          enlace = enlace + "/stream.html?src=poli1&src=poli2&src=poli3&src=poli4&mode=webrtc";
         } else {
-          enlace = enlace.replace("mode=mse", "mode=hls");
+          enlace = enlace.replace("mode=mse", "mode=webrtc");
         }
         window.location.href = enlace;
       } catch (e) {
@@ -51,4 +51,5 @@
   </script>
 </body>
 </html>
+
 
